@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart QR Library - St Johns</title>
+
+<style>
+/* COLLEGE BUILDING BACKGROUND */
+body{
+font-family:Arial,sans-serif;
+background:#eef2f7;
+padding:12px;
+margin:0;
+position:relative;
+isolation:isolate;
+}
+
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background-image:
+linear-gradient(rgba(238,242,247,0.65),rgba(238,242,247,0.65)),
+url("./college-bg.jpeg");
+background-position:center;
+background-size:cover;
+background-repeat:no-repeat;
+opacity:1;
+pointer-events:none;
+z-index:-1;
+}
+
+/* MAIN CONTAINER */
+.main{
+position:relative;
+z-index:1;
+max-width:750px;
+margin:auto;
+background:rgba(255,255,255,0.90);
+padding:18px;
+border-radius:15px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+h2{text-align:center;color:#1e40af;margin:0}
+.sub{text-align:center;background:#d1fae5;color:#065f46;padding:8px;border-radius:8px;font-size:13px;font-weight:bold}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#e5e7eb}
+.tabs button.active{background:#2563eb;color:white}
+
+input{width:100%;padding:11px;margin:4px 0 10px;border:1.5px solid #d1d5db;border-radius:10px;box-sizing:border-box}
+label{font-size:13px;font-weight:bold}
+button{width:100%;padding:13px;margin:6px 0;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
+
+.green{background:#059669;color:white}
+.red{background:#dc2626;color:white}
+.blue{background:#2563eb;color:white}
+.orange{background:#f59e0b;color:white}
+.grey{background:#6b7280;color:white}
+.whatsapp{background:#25D366;color:white}
+
+.tableBox{border:1px solid #d1d5db;border-radius:12px;overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{background:#1e40af;color:white;padding:13px 8px;font-size:13px}
+td{padding:13px 8px;border-bottom:1px solid #e5e7eb;text-align:center;font-size:13px}
+td:first-child{text-align:left}
+
+.bookName{font-weight:bold;color:#1e40af}
+.author{font-size:12px;color:#6b7280;margin-top:5px}
+.countTotal{font-weight:bold}
+.countIssued{color:#dc2626;font-weight:bold}
+.countAvail{color:#059669;font-weight:bold}
+.empty{text-align:center;padding:20px;color:gray}
+.bookCard{border:1px solid #ddd;padding:10px;border-radius:10px;margin:6px 0;font-size:14px}
+.issued{color:#dc2626;font-weight:bold}
+.avail{color:#059669;font-weight:bold}
+.hist{font-size:13px;border-bottom:1px solid #eee;padding:8px 0}
+
+.fineBox{background:#fee2e2;border:1.5px solid #dc2626;padding:12px;border-radius:10px;margin:10px 0}
+.reminderBox{background:#fef3c7;border:1.5px solid #f59e0b;padding:12px;border-radius:10px;margin:10px 0}
+.small{width:auto;padding:8px 12px;font-size:12px;border-radius:8px}
+.addBox{background:#eff6ff;border:1.5px solid #bfdbfe;padding:12px;border-radius:12px;margin:12px 0}
+.location{color:#7c3aed;font-weight:bold;font-size:12px}
+</style>
+</head>
+
+<body>
+<div class="main">
+
+<h2>📚 Smart QR Library</h2>
+<p class="sub">St. Johns College</p>
+
+<div class="tabs">
+<button id="tab1" class="active" onclick="showPage(1)">📖 PAGE 1 - Books</button>
+<button id="tab2" onclick="showPage(2)">🎓 PAGE 2 - Issue / Return</button>
+</div>
+
+<!-- PAGE 1 -->
+<div id="page1">
+
+<h3>📚 Book Collection</h3>
+
+<input id="searchBook"
+placeholder="🔍 Search Book / Author / Row..."
+oninput="renderPage1()">
+
+<div class="tableBox">
+<table>
+<thead>
+<tr>
+<th>Book Name / Author</th>
+<th>Total</th>
+<th>Issued</th>
+<th>Available</th>
+<th>Row Location</th>
+</tr>
+</thead>
+<tbody id="bookTable"></tbody>
+</table>
+</div>
+
+<!-- ADD BOOK -->
+<div class="addBox">
+<h3>➕ Add New Books</h3>
+
+<label>Book Name</label>
+<input id="newBookName" placeholder="Enter Book Name">
+
+<label>Author Name</label>
+<input id="newAuthor" placeholder="Enter Author Name">
+
+<label>Number of Copies</label>
+<input id="newCopies" type="number" min="1" placeholder="Example: 10">
+
+<label>Row Location</label>
+<input id="newRow" placeholder="Example: Row 1 - DBMS">
+
+<button class="green" onclick="addBook()">➕ Add Books</button>
+</div>
+
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" style="display:none">
+
+<label>Student Name</label>
+<input id="sname" placeholder="Student Name">
+
+<label>Student ID / Roll No</label>
+<input id="roll" placeholder="Roll No">
+
+<label>Student WhatsApp Number</label>
+<input id="phone" type="tel" maxlength="10" placeholder="10 digit mobile number">
+
+<label>Book Name</label>
+<input id="bname" placeholder="Book Name">
+
+<label>Due Date (Auto - 14 Days)</label>
+<input id="due" type="date" readonly>
+
+<button class="green" onclick="issueBook()">✓ Issue Book</button>
+<button class="red" onclick="returnBook()">↩ Return Book</button>
+
+<h3>📲 WhatsApp Reminders</h3>
+<div id="reminderList"></div>
+
+<h3>👨‍🏫 Teacher - Auto Filter</h3>
+<input id="tSearch" placeholder="Roll / Name / Book Search" oninput="renderIssued()">
+
+<button class="small blue" onclick="filterToday()">Today Due</button>
+<button class="small orange" onclick="filterDue2()">Due in 2 Days</button>
+<button class="small grey" onclick="clearTeacher()">Clear</button>
+
+<div id="issuedList"></div>
+
+<h3>⚠️ Fine Details (₹10 per day)</h3>
+<div id="fineList"></div>
+
+<h3>📜 History</h3>
+<div id="historyList"></div>
+
+</div>
+
+<div id="msg"></div>
+</div>
+
+<script>
+
+// SAMPLE BOOKS
+let allBooks=JSON.parse(localStorage.getItem("smart_books")||"null");
+
+if(!allBooks){
+allBooks=[
+{id:"101",name:"DBMS",author:"Korth",row:"Row 1 - DBMS"},
+{id:"102",name:"DBMS",author:"Korth",row:"Row 1 - DBMS"},
+{id:"103",name:"Java Programming",author:"Herbert Schildt",row:"Row 2 - Java"},
+{id:"104",name:"Java Programming",author:"Herbert Schildt",row:"Row 2 - Java"},
+{id:"105",name:"Python",author:"Guido Van",row:"Row 3 - Python"},
+{id:"106",name:"Python",author:"Guido Van",row:"Row 3 - Python"},
+{id:"107",name:"C Programming",author:"Dennis Ritchie",row:"Row 4 - C Language"},
+{id:"108",name:"Data Structures",author:"Mark Allen",row:"Row 5 - DS"}
+];
+localStorage.setItem("smart_books",JSON.stringify(allBooks));
+}
+
+// OLD RECORDS COMPATIBILITY
+allBooks.forEach(b=>{
+if(!b.row)b.row="Row Not Assigned";
+});
+
+let issued=JSON.parse(localStorage.getItem("smart_issued")||"[]");
+let history=JSON.parse(localStorage.getItem("smart_history")||"[]");
+let teacherFilter="";
+
+function saveAll(){
+localStorage.setItem("smart_books",JSON.stringify(allBooks));
+localStorage.setItem("smart_issued",JSON.stringify(issued));
+localStorage.setItem("smart_history",JSON.stringify(history));
+}
+
+// DATE HELPERS
+function dateOnly(date){
+return new Date(date.getFullYear(),date.getMonth(),date.getDate());
+}
+
+function daysBetween(date1,date2){
+return Math.round((dateOnly(date1)-dateOnly(date2))/86400000);
+}
+
+function dueDateObject(due){
+let parts=due.split("-");
+return new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]),16,30,0);
+}
+
+function overdueDays(rec){
+let now=new Date();
+let dueTime=dueDateObject(rec.due);
+if(now<=dueTime)return 0;
+return Math.ceil((now-dueTime)/86400000);
+}
+
+function fineAmount(rec){
+return overdueDays(rec)*10;
+}
+
+// ADD MULTIPLE BOOK COPIES
+function addBook(){
+
+let name=document.getElementById("newBookName").value.trim();
+let author=document.getElementById("newAuthor").value.trim();
+let copies=Number(document.getElementById("newCopies").value);
+let row=document.getElementById("newRow").value.trim();
+
+if(!name||!author||!row||!copies){
+alert("Please fill all book details!");
+return;
+}
+
+if(!Number.isInteger(copies)||copies<1||copies>500){
+alert("Enter copies between 1 and 500!");
+return;
+}
+
+let added=0;
+
+for(let i=0;i<copies;i++){
+
+let id="BK"+Date.now()+i;
+
+allBooks.push({
+id:id,
+name:name,
+author:author,
+row:row
+});
+
+added++;
+}
+
+saveAll();
+
+document.getElementById("newBookName").value="";
+document.getElementById("newAuthor").value="";
+document.getElementById("newCopies").value="";
+document.getElementById("newRow").value="";
+
+renderPage1();
+
+alert(added+" copies of "+name+" added successfully!");
+}
+
+// WHATSAPP
+function cleanPhone(phone){
+let p=String(phone||"").replace(/\D/g,"");
+if(p.length==10)return "91"+p;
+if(p.length==12&&p.startsWith("91"))return p;
+return "";
+}
+
+function sendWhatsApp(phone,message){
+let number=cleanPhone(phone);
+
+if(!number){
+alert("Valid 10 digit WhatsApp number is not available!");
+return;
+}
+
+let url="https://wa.me/"+number+"?text="+encodeURIComponent(message);
+window.open(url,"_blank");
+}
+
+function issueMessage(rec){
+return `Hello ${rec.sname},
+
+Your library book has been issued successfully.
+
+Book Name: ${rec.bname}
+Book ID: ${rec.bid}
+Row Location: ${rec.row}
+Due Date: ${rec.due}
+
+Please return the book on or before the due date.
+
+Thank you,
+SJCET Library`;
+}
+
+function reminderMessage(rec){
+return `Hello ${rec.sname},
+
+This is a reminder from SJCET Library.
+
+Your book is due in 2 days.
+
+Book Name: ${rec.bname}
+Due Date: ${rec.due}
+
+Please return the book on time.
+
+Thank you,
+SJCET Library`;
+}
+
+function fineMessage(rec){
+return `Hello ${rec.sname},
+
+Your library book is overdue.
+
+Book Name: ${rec.bname}
+Due Date: ${rec.due}
+Overdue Days: ${overdueDays(rec)}
+Fine Amount: Rs. ${fineAmount(rec)}
+
+Fine is calculated at Rs.10 per day.
+
+Please return the book.
+
+Thank you,
+SJCET Library`;
+}
+
+function returnMessage(rec,amount){
+return `Hello ${rec.sname},
+
+Your library book has been returned successfully.
+
+Book Name: ${rec.bname}
+Final Fine: Rs. ${amount}
+
+Thank you,
+SJCET Library`;
+}
+
+// PAGE SWITCH
+function showPage(n){
+
+document.getElementById("page1").style.display=n==1?"block":"none";
+document.getElementById("page2").style.display=n==2?"block":"none";
+
+document.getElementById("tab1").className=n==1?"active":"";
+document.getElementById("tab2").className=n==2?"active":"";
+
+if(n==1)renderPage1();
+else renderPage2();
+}
+
+// INTERNAL BOOK TRACKING
+function getBookStatus(id){
+return issued.find(x=>x.bid==id)||null;
+}
+
+// PAGE 1 - BOOK TABLE
+function renderPage1(){
+
+let q=document.getElementById("searchBook").value.toLowerCase().trim();
+let groups={};
+
+allBooks.forEach(b=>{
+
+let key=b.name.toLowerCase().trim();
+
+if(!groups[key]){
+groups[key]={
+name:b.name,
+author:b.author,
+total:0,
+issued:0,
+available:0,
+rows:[]
+};
+}
+
+groups[key].total++;
+
+if(getBookStatus(b.id)){
+groups[key].issued++;
+}else{
+groups[key].available++;
+}
+
+if(!groups[key].rows.includes(b.row)){
+groups[key].rows.push(b.row);
+}
+
+});
+
+let filtered=Object.values(groups).filter(b=>
+b.name.toLowerCase().includes(q)||
+b.author.toLowerCase().includes(q)||
+b.rows.join(" ").toLowerCase().includes(q)
+);
+
+let html="";
+
+if(filtered.length==0){
+
+html=`<tr><td colspan="5" class="empty">No Books Found</td></tr>`;
+
+}else{
+
+filtered.forEach(b=>{
+
+html+=`
+<tr>
+<td>
+<div class="bookName">${b.name}</div>
+<div class="author">Author: ${b.author}</div>
+</td>
+
+<td class="countTotal">${b.total}</td>
+<td class="countIssued">${b.issued}</td>
+<td class="countAvail">${b.available}</td>
+
+<td class="location">${b.rows.join("<br>")}</td>
+</tr>`;
+
+});
+
+}
+
+document.getElementById("bookTable").innerHTML=html;
+}
+
+// PAGE 2
+function renderPage2(){
+
+let d=new Date();
+d.setDate(d.getDate()+14);
+
+let localDate=new Date(d.getTime()-d.getTimezoneOffset()*60000)
+.toISOString().split("T")[0];
+
+document.getElementById("due").value=localDate;
+
+renderIssued();
+renderFine();
+renderHistory();
+renderReminders();
+renderPage1();
+}
+
+// ISSUE BOOK
+function issueBook(){
+
+let sname=document.getElementById("sname").value.trim();
+let roll=document.getElementById("roll").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let bname=document.getElementById("bname").value.trim();
+let due=document.getElementById("due").value;
+
+if(!sname||!roll||!phone||!bname){
+alert("Please fill all details!");
+return;
+}
+
+if(!cleanPhone(phone)){
+alert("Enter a valid 10 digit Indian WhatsApp number!");
+return;
+}
+
+if(issued.filter(b=>b.roll==roll).length>=2){
+alert("Maximum 2 Books Only!");
+return;
+}
+
+if(issued.find(b=>
+b.roll==roll &&
+b.bname.toLowerCase()==bname.toLowerCase()
+)){
+alert("This student has already issued this book!");
+return;
+}
+
+// SELECT AVAILABLE COPY
+let book=allBooks.find(b=>
+b.name.toLowerCase()==bname.toLowerCase() &&
+!issued.some(i=>i.bid==b.id)
+);
+
+if(!book){
+alert("Book not available! Check the Book Name.");
+return;
+}
+
+let rec={
+sname,
+roll,
+phone,
+bname:book.name,
+bid:book.id,
+row:book.row,
+due,
+issue:new Date().toLocaleDateString()
+};
+
+issued.push(rec);
+
+history.unshift({
+type:"ISSUED",
+...rec,
+time:new Date().toLocaleString()
+});
+
+saveAll();
+
+document.getElementById("msg").innerHTML=`
+<div style="background:#d1fae5;padding:12px;border-radius:10px">
+<b>✅ ISSUE COMPLETED</b><br>
+Book Name: ${book.name}<br>
+Book ID: ${book.id}<br>
+Row: ${book.row}<br>
+${sname} (${roll})<br>
+Due: ${due}
+</div>`;
+
+renderPage2();
+
+sendWhatsApp(phone,issueMessage(rec));
+}
+
+// RETURN BOOK
+function returnBook(){
+
+let roll=document.getElementById("roll").value.trim();
+let bname=document.getElementById("bname").value.trim();
+
+if(!roll||!bname){
+alert("Enter Roll Number and Book Name!");
+return;
+}
+
+let f=issued.find(b=>
+b.roll==roll &&
+b.bname.toLowerCase()==bname.toLowerCase()
+);
+
+if(!f){
+alert("Book Not Found in Issued List!");
+return;
+}
+
+let finalFine=fineAmount(f);
+
+issued=issued.filter(b=>b!==f);
+
+history.unshift({
+type:"RETURNED",
+...f,
+fineAmount:finalFine,
+overdueDays:overdueDays(f),
+time:new Date().toLocaleString()
+});
+
+saveAll();
+
+document.getElementById("msg").innerHTML=`
+<div style="background:#d1fae5;padding:12px;border-radius:10px">
+<b>↩ RETURN COMPLETED</b><br>
+${f.bname} - ${f.sname}<br>
+Final Fine: ₹${finalFine}
+</div>`;
+
+renderPage2();
+
+if(f.phone){
+sendWhatsApp(f.phone,returnMessage(f,finalFine));
+}
+}
+
+// REMINDERS
+function renderReminders(){
+
+let today=dateOnly(new Date());
+
+let dueSoon=issued.filter(b=>{
+let due=new Date(b.due+"T00:00:00");
+return daysBetween(due,today)==2;
+});
+
+let late=issued.filter(b=>fineAmount(b)>0);
+
+let html="";
+
+dueSoon.forEach(b=>{
+
+html+=`
+<div class="reminderBox">
+<b>⏰ Due in 2 Days</b><br>
+${b.sname} (${b.roll})<br>
+${b.bname}<br>
+Due: ${b.due}<br>
+<button class="whatsapp" onclick="sendDueReminder('${b.roll}','${b.bid}')">
+📲 Send Due Reminder
+</button>
+</div>`;
+
+});
+
+late.forEach(b=>{
+
+html+=`
+<div class="fineBox">
+<b>⚠️ Late Book: ${b.sname} (${b.roll})</b><br>
+${b.bname}<br>
+Overdue Days: ${overdueDays(b)}<br>
+Fine: ₹${fineAmount(b)}<br>
+<button class="whatsapp" onclick="sendLateMessage('${b.roll}','${b.bid}')">
+📲 Send Late Fine Message
+</button>
+</div>`;
+
+});
+
+if(!html){
+html='<p style="color:gray;text-align:center">No pending WhatsApp reminders ✅</p>';
+}
+
+document.getElementById("reminderList").innerHTML=html;
+}
+
+function getRecord(roll,bid){
+return issued.find(b=>b.roll==roll&&b.bid==bid);
+}
+
+function sendDueReminder(roll,bid){
+let rec=getRecord(roll,bid);
+if(rec)sendWhatsApp(rec.phone,reminderMessage(rec));
+}
+
+function sendLateMessage(roll,bid){
+let rec=getRecord(roll,bid);
+if(rec)sendWhatsApp(rec.phone,fineMessage(rec));
+}
+
+// FINE
+function isFine(rec){
+return fineAmount(rec)>0;
+}
+
+function renderFine(){
+
+let fines=issued.filter(isFine);
+
+if(fines.length==0){
+document.getElementById("fineList").innerHTML=
+'<p style="color:gray;text-align:center">No Fine Records ✅</p>';
+return;
+}
+
+document.getElementById("fineList").innerHTML=fines.map(b=>`
+<div class="fineBox">
+<b>⚠️ ${b.sname} (${b.roll})</b><br>
+${b.bname}<br>
+Due: ${b.due}<br>
+Overdue Days: ${overdueDays(b)}<br>
+<b>Fine: ₹${fineAmount(b)}</b>
+</div>
+`).join("");
+}
+
+// TEACHER FILTER
+function renderIssued(){
+
+let s=document.getElementById("tSearch").value.toLowerCase();
+
+let list=issued.filter(b=>{
+
+let search=!s||
+b.sname.toLowerCase().includes(s)||
+b.roll.toLowerCase().includes(s)||
+b.bname.toLowerCase().includes(s);
+
+let filter=true;
+
+if(teacherFilter=="today"){
+
+let today=new Date();
+let target=new Date(today.getTime()-today.getTimezoneOffset()*60000)
+.toISOString().split("T")[0];
+
+filter=b.due==target;
+}
+
+if(teacherFilter=="due2"){
+
+let d=new Date();
+d.setDate(d.getDate()+2);
+
+let target=new Date(d.getTime()-d.getTimezoneOffset()*60000)
+.toISOString().split("T")[0];
+
+filter=b.due==target;
+}
+
+return search&&filter;
+
+});
+
+if(list.length==0){
+
+document.getElementById("issuedList").innerHTML=
+'<p style="color:gray;text-align:center">No Records</p>';
+
+return;
+}
+
+document.getElementById("issuedList").innerHTML=list.map(b=>`
+<div class="bookCard">
+<b>${b.bname}</b><br>
+Book ID: ${b.bid}<br>
+${b.sname} (${b.roll})<br>
+Row: ${b.row||"Not Assigned"}<br>
+Due: ${b.due}<br>
+${isFine(b)?'<b style="color:red">Fine ₹'+fineAmount(b)+'</b>':'<span style="color:green">No Fine</span>'}
+</div>
+`).join("");
+}
+
+// HISTORY
+function renderHistory(){
+
+if(history.length==0){
+
+document.getElementById("historyList").innerHTML=
+'<p style="color:gray;text-align:center">No History</p>';
+
+return;
+}
+
+document.getElementById("historyList").innerHTML=
+history.slice(0,20).map(h=>`
+<div class="hist">
+<b>${h.type}</b> - ${h.bname}<br>
+${h.sname} (${h.roll})<br>
+Book ID: ${h.bid||"N/A"}<br>
+Row: ${h.row||"Not Assigned"}<br>
+<small>${h.time} | Due: ${h.due}
+${h.type=="RETURNED"?" | Fine: ₹"+(h.fineAmount||0):""}</small>
+</div>
+`).join("");
+}
+
+// TEACHER FILTER BUTTONS
+function filterToday(){
+teacherFilter="today";
+renderIssued();
+}
+
+function filterDue2(){
+teacherFilter="due2";
+renderIssued();
+}
+
+function clearTeacher(){
+teacherFilter="";
+document.getElementById("tSearch").value="";
+renderIssued();
+}
+
+// INITIAL LOAD
+saveAll();
+renderPage1();
+renderPage2();
+
+</script>
+</body>
+</html>
